@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>漫剧结算全流程 - 流程图</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #e0e5ec 0%, #f5f7fa 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .glass-container {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            overflow: hidden;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.9) 0%, rgba(118, 75, 162, 0.9) 100%);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            font-size: 1.25em;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            padding: 18px 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .stat-number {
+            font-size: 2.4em;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.95em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .content {
+            padding: 50px 40px;
+        }
+
+        .section-title {
+            font-size: 2em;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid rgba(102, 126, 234, 0.3);
+            display: inline-block;
+        }
+
+        .flowchart-wrapper {
+            margin: 60px 0;
+            overflow-x: auto;
+            padding: 20px 0;
+        }
+
+        .flowchart {
+            min-width: 1200px;
+            position: relative;
+            height: 650px;
+        }
+
+        .node {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(102, 126, 234, 0.4);
+            border-radius: 16px;
+            padding: 24px;
+            min-width: 160px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .node:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 45px rgba(102, 126, 234, 0.2);
+            border-color: rgba(102, 126, 234, 0.8);
+            z-index: 100;
+        }
+
+        .node-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .node-content {
+            font-size: 0.85em;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .node-primary {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.6);
+        }
+
+        .node-primary .node-title {
+            color: #764ba2;
+        }
+
+        .node-secondary {
+            background: rgba(118, 75, 162, 0.15);
+            border-color: rgba(118, 75, 162, 0.6);
+        }
+
+        .node-secondary .node-title {
+            color: #764ba2;
+        }
+
+        .node-success {
+            background: rgba(40, 167, 69, 0.15);
+            border-color: rgba(40, 167, 69, 0.6);
+        }
+
+        .node-success .node-title {
+            color: #28a745;
+        }
+
+        .node-warning {
+            background: rgba(255, 193, 7, 0.2);
+            border-color: rgba(255, 193, 7, 0.6);
+        }
+
+        .node-warning .node-title {
+            color: #d39e00;
+        }
+
+        .arrow {
+            position: absolute;
+            stroke: rgba(102, 126, 234, 0.5);
+            stroke-width: 2.5;
+            fill: none;
+            marker-end: url(#arrowhead-blue);
+        }
+
+        .arrow-branch {
+            stroke: rgba(118, 75, 162, 0.5);
+        }
+
+        .arrow-return {
+            stroke: rgba(40, 167, 69, 0.5);
+            stroke-dasharray: 6, 4;
+        }
+
+        .arrow-result {
+            stroke: rgba(23, 162, 184, 0.7);
+            stroke-width: 3;
+        }
+
+        .details-section {
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 50px;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .detail-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 20px rgba(31, 38, 135, 0.06);
+            border-left: 6px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .detail-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 25px rgba(31, 38, 135, 0.1);
+        }
+
+        .detail-card h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        .detail-card p, .detail-card li {
+            font-size: 1em;
+            line-height: 1.9;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .detail-card ul {
+            margin-left: 25px;
+            margin-bottom: 20px;
+        }
+
+        .detail-card ul ul {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+
+        .highlight {
+            background: rgba(255, 193, 7, 0.2);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            color: #b38600;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+            color: white;
+            padding: 8px 16px;
+            border-radius: 24px;
+            font-size: 0.9em;
+            font-weight: 500;
+            margin-right: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 1024px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .important-note {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.15) 0%, rgba(255, 107, 107, 0.15) 100%);
+            border: 2px solid rgba(255, 193, 7, 0.4);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .important-note h4 {
+            color: #d39e00;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+            font-size: 0.9em;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="glass-container">
+        <div class="header">
+            <h1>📊 漫剧结算全流程 & 合同发起要点</h1>
+            <p>从数据导入到最终结算的完整业务链路与关键操作指南</p>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number">5</span>
+                    <span class="stat-label">核心系统</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">6</span>
+                    <span class="stat-label">关键步骤</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">10+</span>
+                    <span class="stat-label">关键字段</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">2</span>
+                    <span class="stat-label">合同类型</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <h2 class="section-title">一、结算流程总览</h2>
+            <div class="flowchart-wrapper">
+                <svg class="flowchart" viewBox="0 0 1400 700">
+                    <defs>
+                        <marker id="arrowhead-blue" markerWidth="12" markerHeight="9"
+                               refX="10" refY="4.5" orient="auto">
+                            <polygon points="0 0, 12 4.5, 0 9" fill="rgba(102, 126, 234, 0.8)"/>
+                        </marker>
+                        <marker id="arrowhead-purple" markerWidth="12" markerHeight="9"
+                               refX="10" refY="4.5" orient="auto">
+                            <polygon points="0 0, 12 4.5, 0 9" fill="rgba(118, 75, 162, 0.8)"/>
+                        </marker>
+                        <marker id="arrowhead-green" markerWidth="12" markerHeight="9"
+                               refX="10" refY="4.5" orient="auto">
+                            <polygon points="0 0, 12 4.5, 0 9" fill="rgba(40, 167, 69, 0.8)"/>
+                        </marker>
+                        <marker id="arrowhead-yellow" markerWidth="12" markerHeight="9"
+                               refX="10" refY="4.5" orient="auto">
+                            <polygon points="0 0, 12 4.5, 0 9" fill="rgba(255, 193, 7, 0.9)"/>
+                        </marker>
+                        <marker id="arrowhead-cyan" markerWidth="12" markerHeight="9"
+                               refX="10" refY="4.5" orient="auto">
+                            <polygon points="0 0, 12 4.5, 0 9" fill="rgba(23, 162, 184, 0.9)"/>
+                        </marker>
+                    </defs>
+
+                    <!-- 节点1：漫剧后台 -->
+                    <g class="node" transform="translate(80, 300)">
+                        <rect x="0" y="0" width="160" height="100" rx="16" fill="rgba(102, 126, 234, 0.15)" stroke="rgba(102, 126, 234, 0.5)" stroke-width="2"/>
+                        <text x="80" y="38" text-anchor="middle" fill="#667eea" font-size="18" font-weight="600">漫剧后台</text>
+                        <text x="80" y="60" text-anchor="middle" fill="#555" font-size="12">导入全量数据</text>
+                        <text x="80" y="78" text-anchor="middle" fill="#555" font-size="11">(收入+成本+基础信息)</text>
+                    </g>
+
+                    <!-- 箭头1 -->
+                    <path d="M 240 350 L 320 350" stroke="rgba(102, 126, 234, 0.6)" stroke-width="3" marker-end="url(#arrowhead-blue)"/>
+
+                    <!-- 节点2：数据中台1 -->
+                    <g class="node" transform="translate(320, 300)">
+                        <rect x="0" y="0" width="160" height="100" rx="16" fill="rgba(118, 75, 162, 0.15)" stroke="rgba(118, 75, 162, 0.5)" stroke-width="2"/>
+                        <text x="80" y="38" text-anchor="middle" fill="#764ba2" font-size="18" font-weight="600">数据中台</text>
+                        <text x="80" y="60" text-anchor="middle" fill="#555" font-size="12">接入全量数据</text>
+                        <text x="80" y="78" text-anchor="middle" fill="#555" font-size="11">输出分销数据</text>
+                    </g>
+
+                    <!-- 箭头2 -->
+                    <path d="M 480 350 L 560 350" stroke="rgba(118, 75, 162, 0.6)" stroke-width="3" marker-end="url(#arrowhead-purple)"/>
+
+                    <!-- 节点3：分销后台 -->
+                    <g class="node" transform="translate(560, 300)">
+                        <rect x="0" y="0" width="160" height="100" rx="16" fill="rgba(40, 167, 69, 0.15)" stroke="rgba(40, 167, 69, 0.5)" stroke-width="2"/>
+                        <text x="80" y="38" text-anchor="middle" fill="#28a745" font-size="18" font-weight="600">分销后台</text>
+                        <text x="80" y="60" text-anchor="middle" fill="#555" font-size="12">接入分销数据</text>
+                        <text x="80" y="78" text-anchor="middle" fill="#555" font-size="11">输出分销成本</text>
+                    </g>
+
+                    <!-- 返回箭头 -->
+                    <path d="M 800 340 L 800 220 L 560 220 L 560 400" fill="none" stroke="rgba(40, 167, 69, 0.6)" stroke-width="2.5" stroke-dasharray="7,5" marker-end="url(#arrowhead-green)"/>
+                    <text x="690" y="200" font-size="13" fill="#28a745" font-weight="500">返回成本数据</text>
+
+                    <!-- 箭头3（继续前进） -->
+                    <path d="M 720 350 L 800 350" stroke="rgba(118, 75, 162, 0.6)" stroke-width="3" marker-end="url(#arrowhead-purple)"/>
+
+                    <!-- 节点4：数据中台2 -->
+                    <g class="node" transform="translate(800, 300)">
+                        <rect x="0" y="0" width="160" height="100" rx="16" fill="rgba(118, 75, 162, 0.15)" stroke="rgba(118, 75, 162, 0.5)" stroke-width="2"/>
+                        <text x="80" y="38" text-anchor="middle" fill="#764ba2" font-size="18" font-weight="600">数据中台</text>
+                        <text x="80" y="60" text-anchor="middle" fill="#555" font-size="12">整理汇总全量</text>
+                        <text x="80" y="78" text-anchor="middle" fill="#555" font-size="11">数据</text>
+                    </g>
+
+                    <!-- 箭头4 -->
+                    <path d="M 960 350 L 1040 350" stroke="rgba(118, 75, 162, 0.6)" stroke-width="3" marker-end="url(#arrowhead-purple)"/>
+
+                    <!-- 节点5：稿酬后台 -->
+                    <g class="node" transform="translate(1040, 300)">
+                        <rect x="0" y="0" width="160" height="100" rx="16" fill="rgba(102, 126, 234, 0.15)" stroke="rgba(102, 126, 234, 0.5)" stroke-width="2"/>
+                        <text x="80" y="38" text-anchor="middle" fill="#667eea" font-size="18" font-weight="600">稿酬后台</text>
+                        <text x="80" y="60" text-anchor="middle" fill="#555" font-size="12">根据漫剧ID</text>
+                        <text x="80" y="78" text-anchor="middle" fill="#555" font-size="11">取合同信息</text>
+                    </g>
+
+                    <!-- 对角线箭头到版权系统 -->
+                    <path d="M 1180 350 L 1180 450 L 1200 450" fill="none" stroke="rgba(118, 75, 162, 0.6)" stroke-width="2.5" marker-end="url(#arrowhead-purple)"/>
+
+                    <!-- 节点6：版权系统 -->
+                    <g class="node" transform="translate(1160, 450)">
+                        <rect x="0" y="0" width="160" height="100" rx="16" fill="rgba(255, 193, 7, 0.2)" stroke="rgba(255, 193, 7, 0.6)" stroke-width="2"/>
+                        <text x="80" y="38" text-anchor="middle" fill="#b38600" font-size="18" font-weight="600">版权系统</text>
+                        <text x="80" y="60" text-anchor="middle" fill="#555" font-size="12">合同信息</text>
+                        <text x="80" y="78" text-anchor="middle" fill="#555" font-size="11">(比例+有效期)</text>
+                    </g>
+
+                    <!-- 最终结果箭头 -->
+                    <path d="M 1240 500 L 1240 580 L 1200 580" fill="none" stroke="rgba(23, 162, 184, 0.7)" stroke-width="3" marker-end="url(#arrowhead-cyan)"/>
+
+                    <!-- 结果节点 -->
+                    <g class="node" transform="translate(1100, 580)">
+                        <rect x="0" y="0" width="200" height="70" rx="18" fill="rgba(23, 162, 184, 0.2)" stroke="rgba(23, 162, 184, 0.6)" stroke-width="2"/>
+                        <text x="100" y="40" text-anchor="middle" fill="#17a2b8" font-size="20" font-weight="600">计算内容分成</text>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <div class="content">
+            <h2 class="section-title">二、漫剧结算专员关键点</h2>
+
+            <div class="details-section">
+                <h3>1. 业务操作：全量数据 & 基础信息维护准确</h3>
+                <p style="color: #666; margin-bottom: 20px; font-size: 1.1em;">
+                    基础信息的准确性直接影响最终分成计算结果，必须严格维护。
+                </p>
+
+                <div class="two-column">
+                    <div>
+                        <h4 style="color: #667eea; margin: 20px 0 15px 0; font-size: 1.2em;">a. 漫剧后台基础信息维护（非常重要）</h4>
+                        <ul style="line-height: 2;">
+                            <li><strong>抖音端原生ID & 内容中心漫剧ID绑定关系</strong><br>
+                                务必准确，否则会结算错主体及分成数据</li>
+                            <li><strong>作品类型</strong><br>
+                                简易动画 / 动画短剧等，类型不同分成计算逻辑不同</li>
+                            <li><strong>账号主体</strong><br>
+                                我方端原生 / 对方端原生等，主体不同计算逻辑不同</li>
+                            <li><strong>收入渠道</strong><br>
+                                抖音 / 红果等，渠道不同计算逻辑不同</li>
+                            <li><strong>机构类型</strong><br>
+                                机构 / 个人，类型不同计算逻辑不同</li>
+                            <li><strong>结算状态</strong><br>
+                                永久不结算及原因，用于后期补结算依据</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="color: #764ba2; margin: 20px 0 15px 0; font-size: 1.2em;">b. 抖音账单全量导入</h4>
+                        <ul style="line-height: 2;">
+                            <li><strong>第一轮</strong>：直接全量导入，无需修饰，含账单自带的分销ID</li>
+                            <li><strong>第二轮</strong>：补充分销ID为空的数据</li>
+                        </ul>
+
+                        <h4 style="color: #28a745; margin: 25px 0 15px 0; font-size: 1.2em;">关键要点总结</h4>
+                        <div class="tag">数据完整性</div>
+                        <div class="tag">信息准确性</div>
+                        <div class="tag">全量导入</div>
+                        <div class="tag">ID匹配</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-section" style="margin-top: 40px;">
+                <h3>2. 业务职责：数据唯一对接人</h3>
+                <div class="two-column">
+                    <div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 15px 0;">
+                            <span class="tag">数据问题</span>
+                            <span class="tag">系统问题</span>
+                            <span class="tag">合同问题</span>
+                            <span class="tag">其他问题</span>
+                        </div>
+                    </div>
+                    <div>
+                        <ul style="line-height: 2.2;">
+                            <li><strong>数据问题</strong>（缺失、重复等错误）→ 需要处理</li>
+                            <li><strong>系统问题</strong>（功能优化、系统对接等）→ 需要推进</li>
+                            <li><strong>合同问题</strong>（比例维护、成品绑定、补协签署等）→ 需要反馈</li>
+                            <li><strong>其他各种问题</strong> → 均需对接</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <h2 class="section-title">三、漫剧合同发起人关键点</h2>
+
+            <div class="details-section">
+                <h3>1. 业务操作：影响后期系统取数计算分成及付款</h3>
+
+                <div class="two-column">
+                    <div>
+                        <div style="background: rgba(102, 126, 234, 0.1); border-radius: 12px; padding: 25px; margin: 20px 0;">
+                            <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.25em;">a. 分成比例填写（核心）</h4>
+                            <p style="margin-bottom: 12px; font-weight: 600;">需填写四个字段：</p>
+                            <ul style="list-style: none; padding-left: 0;">
+                                <li style="padding: 8px 0; border-bottom: 1px dashed rgba(0,0,0,0.1);">• 转授权</li>
+                                <li style="padding: 8px 0; border-bottom: 1px dashed rgba(0,0,0,0.1);">• 自用</li>
+                                <li style="padding: 8px 0; border-bottom: 1px dashed rgba(0,0,0,0.1);">• 端原生（自然流）</li>
+                                <li style="padding: 8px 0;">• 端原生（非自然流）</li>
+                            </ul>
+                        </div>
+
+                        <div style="margin: 25px 0;">
+                            <h4 style="color: #28a745; margin-bottom: 12px; font-size: 1.15em;">• 标准合同</h4>
+                            <p style="line-height: 1.8;">按图示填写对应的分成比例</p>
+
+                            <h4 style="color: #dc3545; margin: 25px 0 12px 0; font-size: 1.15em;">• 非标合同</h4>
+                            <p style="line-height: 1.8;">同标准合同，据合同实际签订填写，主要区分转授权、自用、端原生的分成比例</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="background: rgba(255, 193, 7, 0.15); border-radius: 12px; padding: 25px; margin: 20px 0;">
+                            <h4 style="color: #b38600; margin-bottom: 15px; font-size: 1.25em;">b. 其他合同填写关注点</h4>
+                            <ul style="line-height: 2;">
+                                <li><strong>标准合同</strong>：<br>
+                                    付款合同，需走<mark class="highlight">漫剧后台入驻</mark>，自带供应商信息，<mark class="highlight">主体类型选"供应商"</mark></li>
+                                <li><strong>非标合同</strong>：
+                                    <ul style="margin-top: 10px; margin-left: 20px;">
+                                        <li>付款合同 → 走<mark class="highlight">供应商入驻</mark>，<mark class="highlight">主体类型"供应商"</mark></li>
+                                        <li>收款合同 → <mark class="highlight">主体类型"客户"</mark></li>
+                                        <li>收付一体合同 → 均可</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="important-note">
+                <h4>⚠️ 后续影响（重要）</h4>
+                <ul style="line-height: 2;">
+                    <li><strong>非标合同不入驻</strong> → 后续发起付款时<strong style="color: #dc3545;">无法支付</strong></li>
+                    <li><strong>非标合同目前局限性</strong>：暂不支持系统自动带出供应商信息及账务处理，业务只能<strong style="color: #dc3545;">人工结算</strong>或讨论另外的系统方案</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Generated by 小D · DataClaw | 磨砂玻璃主题 · 流程图+详细说明布局</p>
+        </div>
+    </div>
+</body>
+</html>
